@@ -3,7 +3,7 @@
 **config.yml**:
 
 ::: details 点我查看
-```bash
+```yaml
 # 开发者选项
 # 用于调试插件
 debug: false
@@ -56,7 +56,7 @@ sql:
 
 **message.yml**:
 ::: details 点我查看
-```bash
+```yaml
 message_prefix: "&7[&aCooPay&7]"
 trade:
   unknown_usage: "&c指令格式错误 正确使用方式/cp trade 支付方式 金额"
@@ -93,31 +93,38 @@ trade_tittle:
     tittle: "&bCoo&ePay"
     sub_tittle: "&a支付完成！&b感谢您对服务器的支持！"
 info_list:
+  empty: "&c您还没有创建过任何订单"
   page_format_server:
     - "&7========&b服务器订单查询-&a当前{page}/&b{max_page}&7========"
-    - "&7 |&a{index_1}"
-    - "&7 |&a{index_2}"
-    - "&7 |&a{index_3}"
-    - "&7 |&a{index_4}"
-    - "&7 |&a{index_5}"
-    - "&7 |&a{index_6}"
-    - "&7 |&a{index_7}"
-    - "&7 |&a{index_8}"
-    - "&7 |&a{index_9}"
-    - "&7 |&a{index_10}"
+    - "&7 订单总数: &e{total}"
+    - ""
+    - "&7  &a{index_1}"
+    - "&7  &a{index_2}"
+    - "&7  &a{index_3}"
+    - "&7  &a{index_4}"
+    - "&7  &a{index_5}"
+    - "&7  &a{index_6}"
+    - "&7  &a{index_7}"
+    - "&7  &a{index_8}"
+    - "&7  &a{index_9}"
+    - "&7  &a{index_10}"
+    - ""
     - "&7========&a输入/cp infolist {next}查询下一页&7========"
   page_format_player:
     - "&7========&b创建订单查询-&a当前{page}/&b{max_page}&7========"
-    - "&7 |&a{index_1}"
-    - "&7 |&a{index_2}"
-    - "&7 |&a{index_3}"
-    - "&7 |&a{index_4}"
-    - "&7 |&a{index_5}"
-    - "&7 |&a{index_6}"
-    - "&7 |&a{index_7}"
-    - "&7 |&a{index_8}"
-    - "&7 |&a{index_9}"
-    - "&7 |&a{index_10}"
+    - "&7 订单总数: &e{total}"
+    - ""
+    - "&7  &a{index_1}"
+    - "&7  &a{index_2}"
+    - "&7  &a{index_3}"
+    - "&7  &a{index_4}"
+    - "&7  &a{index_5}"
+    - "&7  &a{index_6}"
+    - "&7  &a{index_7}"
+    - "&7  &a{index_8}"
+    - "&7  &a{index_9}"
+    - "&7  &a{index_10}"
+    - ""
     - "&7========&a输入/cp infolist {next}查询下一页&7========"
 buy:
   command:
@@ -159,9 +166,13 @@ help:
 ```
 :::
 
+::: warning 分页消息的当前限制
+默认配置中的 `info_list.empty` 和 `{total}` 目前尚未被订单列表命令读取或替换，请勿依赖这两个字段展示空列表或订单总数。
+:::
+
 **rewards.yml**:
 ::: details 点我查看
-```bash
+```yaml
 kits:
   default:
     # 是否为默认
@@ -185,34 +196,79 @@ kits:
       # 支持如下写法 %xxx_index_{money_int}%
       # 假设充值1元
       # 会自动被替换成 %xxx_index_1% 然后被 papi替换成对应值
-      console:
-        - "give {player_name} diamond 64"
-      # 以玩家 + 临时OP身份执行的指令
-      op:
-        - "say 默认礼包 赞助金额 {money} 取整 {money_int} 倍率 {money_scaled} {money_scaled_int}"
+      #
+      # 新格式（推荐）:
+      #   - "[console]xxx"  代表控制台命令
+      #   - "[op]xxx"       代表玩家+临时OP执行的命令
+      #   - "[player]xxx"   代表玩家执行的命令
+      #
+      # 示例（新格式）
+      - "[console]points give {player_name} {money_scaled_int}"
+      - "[op]say 默认礼包 赞助金额 {money} 取整 {money_int} 倍率 {money_scaled} {money_scaled_int}"
   # 购买礼包指令如下
-  # /cp buy 礼包id
+  # /cp buy 礼包id 支付方式
   # 如果设置default 则不支持price设定
+  #
+  # PlaceholderAPI 礼包变量（将 <kit_id> 替换为礼包ID，支持ID包含下划线）:
+  # %CooPay_refresh_time_<kit_id>%          兼容变量，玩家剩余冷却文本；无冷却时为空
+  # %CooPay_kit_cooldown_text_<kit_id>%     玩家剩余冷却文本，格式为 XdXhXm
+  # %CooPay_kit_cooldown_seconds_<kit_id>%  玩家剩余冷却秒数；无冷却时为 0
+  # %CooPay_kit_price_<kit_id>%             礼包价格
+  # %CooPay_kit_player_bought_<kit_id>%     玩家已购买次数
+  # %CooPay_kit_global_bought_<kit_id>%     全服已购买次数
+  # %CooPay_kit_player_limit_<kit_id>%      个人购买上限；不限时为 -1
+  # %CooPay_kit_global_limit_<kit_id>%      全服购买上限；不限时为 -1
+  # %CooPay_kit_player_remaining_<kit_id>%  玩家剩余可购次数；不限时为 -1
+  # %CooPay_kit_global_remaining_<kit_id>%  全服剩余可购次数；不限时为 -1
+  # %CooPay_kit_has_permission_<kit_id>%    是否同时拥有 coopay.buy 和礼包专属权限
+  # 布尔变量固定返回 true 或 false，离线目标玩家返回 false
+  # 限购次数不会随 refresh_time 到期而重置
+  # 变量中的礼包ID忽略大小写；配置ID必须唯一，不能同时配置 VIP 和 vip
+  # 玩家相关变量需要玩家上下文
+  # 购买数据首次异步加载时变量可能短暂为空，后续解析会返回实际值
   example_1:
     # 定价 (单位: 元)
     price: 10.0
-    # 个人限购次数 -1 为不限制
+    # 个人累计限购次数 -1 为不限制
     limit: 1
     # 全服限购次数 -1 或 null 为不限制
     global_limit: 10
     # 购买该礼包所需权限 不填写则不限制
     permission: "coopay.kits.example_1"
-    # 礼包刷新时间，格式为 XdXhXm 例如: 1d5h10m，0d0h0m 或 0 表示不刷新
+    # 玩家个人冷却时间，格式为 XdXhXm 例如: 1d5h10m，0d0h0m 或 0 表示不启用
     refresh_time: "1d0h0m"
     commands:
       # 变量提供除了不支持倍率相关 其他不变
-      console:
-        - "give {player_name} diamond 64"
-        - "say B站关注 空栈是你的谎言 顺便赞助了{money}"
-        - "say 充值礼包 example——1"
-      # 以玩家 + 临时OP身份执行的指令
-      op:
-        - "say B站关注 空栈是你的谎言,插件定制DD"
-        - "say 充值礼包 example——1 as op"
+      # 新格式（推荐）:
+      #   - "[console]xxx"  代表控制台命令
+      #   - "[op]xxx"       代表玩家+临时OP执行的命令
+      #   - "[player]xxx"   代表玩家执行的命令
+      #
+      # 示例（新格式）:
+      - "[console]give {player_name} diamond 64"
+      - "[console]say B站关注 空栈是你的谎言 顺便赞助了{money}"
+      - "[op]say B站关注 空栈是你的谎言,插件定制DD"
 ```
 :::
+
+## 礼包配置说明
+
+| 字段 | 说明 |
+| --- | --- |
+| `default` | 是否为 `/cp trade` 使用的默认奖励；默认礼包不使用固定 `price` |
+| `scaled` | 默认礼包的充值倍率，只对 `default: true` 生效 |
+| `integer_only` | 是否要求 `/cp trade` 的金额为整数 |
+| `price` | 非默认礼包的固定价格；旧字段 `price_need` 仍兼容 |
+| `limit` | 玩家个人累计购买上限，`-1` 为不限，`0` 为禁止购买 |
+| `global_limit` | 全服累计购买上限，`-1` 或不填写为不限，`0` 为禁止购买 |
+| `permission` | 礼包额外权限；不填写或留空则不增加额外限制 |
+| `refresh_time` | 玩家个人购买冷却，支持 `XdXhXm` 的任意组合；`0` 表示关闭 |
+| `commands` | 支付成功后执行的奖励命令列表 |
+
+::: warning 限购与冷却是两套规则
+`limit` 和 `global_limit` 不会随 `refresh_time` 到期重置。例如 `limit: 1` 与 `refresh_time: "1d"` 同时存在时，该玩家总共只能购买一次，而不是每天一次。
+:::
+
+推荐使用扁平命令格式，并保持前缀为小写的 `[console]`、`[op]` 或 `[player]`。旧版嵌套格式 `commands.console`、`commands.op`、`commands.player` 仍可继续使用，旧的 `commands.admin` 也会作为 OP 命令回退读取。不要混用扁平列表与嵌套结构；只要扁平列表非空，插件就会优先读取扁平列表。
+
+礼包 ID 可以包含下划线，但不能配置仅大小写不同的重复 ID，例如 `VIP` 与 `vip` 不能同时存在。执行 `/cp reload` 时，如果尚未配置 `scaled`，旧字段 `scale` 会自动迁移为 `scaled`。
