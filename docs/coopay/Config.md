@@ -85,6 +85,25 @@ recovery:
   unknown_usage: "&c指令格式错误 正确使用方式/cp recovery 玩家名字"
   success: "&a成功为玩家{player}补偿充值"
   unknown_player: "&c玩家不在线或不存在"
+totalpay:
+  unknown_usage: "&c指令格式错误 正确使用方式/cp totalpay <add|remove|set> 玩家名字 金额"
+  unknown_operation: "&c未知操作，可用操作：add、remove、set"
+  unknown_player: "&c玩家不存在或从未进入过服务器"
+  illegal_amount: "&c金额必须是有效数字；增加和减少须大于0，设置须大于或等于0"
+  insufficient: "&c玩家{player}当前累充金额为{current}，无法减少到负数"
+  failed: "&c读取玩家累充数据失败，请查看后台日志"
+  success: "&a已为玩家{player}{operation}累充金额{amount}，修改前：{old}，修改后：{new}"
+totalpay_reward:
+  unknown_usage: "&c指令格式错误 正确使用方式 /cp claim [奖励ID|all]"
+  busy: "&c正在处理领取请求，请稍候"
+  auto_grant: "&a累充奖励为自动发放，无需手动领取"
+  nothing: "&c当前没有可领取的累充奖励"
+  unknown: "&c不存在该累充奖励: {reward_id}"
+  locked: "&c尚未达到累充档位 {reward_id}（需要 {threshold} 元，当前 {total_pay} 元）"
+  already: "&c你已经领取过累充奖励 {reward_id}"
+  success: "&a成功领取累充奖励: {rewards}"
+  available: "&a你有 {count} 个累充奖励可领取，输入 &e/cp claim &a领取"
+  failed: "&c领取累充奖励失败，请查看后台日志"
 trade_tittle:
   trade_create_success:
     tittle: "&bCoo&ePay"
@@ -158,6 +177,8 @@ help:
   - "&e/cp reload &a重载插件"
   - "&e/cp performance &a查看插件性能统计信息"
   - "&e/cp recovery player &a一键恢复这个玩家所有充值 方便切换周目时一键补偿 此操作会清空玩家总充值数据"
+  - "&e/cp totalpay <add|remove|set> player amount &a手动修改玩家累充金额"
+  - "&e/cp claim [奖励ID|all] &a领取已达成的累充奖励（claim 模式下使用）"
   - "&b"
   - "&e 当前服务器支持的支付方式有 微信支付 支付宝支付"
   - "&e 对应的支付方式输入应为 &b WX ZFB"
@@ -248,6 +269,22 @@ kits:
       - "[console]give {player_name} diamond 64"
       - "[console]say B站关注 空栈是你的谎言 顺便赞助了{money}"
       - "[op]say B站关注 空栈是你的谎言,插件定制DD"
+
+# 玩家累充达到指定金额后执行奖励命令
+# 每个档位 ID 对每名玩家永久只执行一次，不要随意修改已上线档位的 ID
+# 可用变量：{player}、{player_name}、{reward_id}、{threshold}、{total_pay}
+# 支持 PlaceholderAPI；未写前缀时按控制台命令执行
+total_pay_rewards:
+  # auto：达到档位后自动发放（默认）
+  # claim：达到档位后由玩家使用 /cp claim 领取
+  grant_mode: auto
+  reward_100:
+    # 示例默认关闭，改为 true 后生效
+    enabled: false
+    amount: 100.0
+    commands:
+      - "[console]give {player_name} diamond 1"
+      - "[console]say {player_name} 已达到 {threshold} 元累充"
 ```
 :::
 
@@ -272,3 +309,31 @@ kits:
 推荐使用扁平命令格式，并保持前缀为小写的 `[console]`、`[op]` 或 `[player]`。旧版嵌套格式 `commands.console`、`commands.op`、`commands.player` 仍可继续使用，旧的 `commands.admin` 也会作为 OP 命令回退读取。不要混用扁平列表与嵌套结构；只要扁平列表非空，插件就会优先读取扁平列表。
 
 礼包 ID 可以包含下划线，但不能配置仅大小写不同的重复 ID，例如 `VIP` 与 `vip` 不能同时存在。执行 `/cp reload` 时，如果尚未配置 `scaled`，旧字段 `scale` 会自动迁移为 `scaled`。
+
+## 累计充值档位奖励
+
+`total_pay_rewards` 与 `kits` 是两套独立奖励。`kits` 处理每一笔自定义金额或礼包订单，`total_pay_rewards` 则根据玩家的历史累计充值金额发放里程碑奖励。
+
+| 字段 | 说明 |
+| --- | --- |
+| `grant_mode` | `auto` 为达到档位后自动发放；`claim` 为玩家使用 `/cp claim` 手动领取。省略或填写无效值时回退为 `auto` |
+| `<奖励ID>.enabled` | 是否启用该档位，默认 `true` |
+| `<奖励ID>.amount` | 达到该档位所需的累计充值金额，必须大于 `0` |
+| `<奖励ID>.commands` | 发放该档位时执行的非空命令列表 |
+
+奖励 ID 只能包含字母、数字、下划线和横线，最长 128 个字符，匹配时忽略大小写。不能配置仅大小写不同的重复 ID。插件会按 `amount` 从小到大检查档位，同金额时按 ID 排序。
+
+奖励命令支持 `[console]`、`[op]` 和 `[player]` 前缀；没有前缀时按控制台命令执行，也可以省略命令开头的 `/`。可使用以下变量：
+
+| 变量 | 内容 |
+| --- | --- |
+| `{player}`、`{player_name}` | 玩家名 |
+| `{reward_id}` | 当前档位 ID |
+| `{threshold}` | 当前档位要求的累计充值金额 |
+| `{total_pay}` | 玩家当前累计充值金额 |
+
+::: warning 档位 ID 是持久化标识
+每个档位对每名玩家永久只发放一次，领取记录保存在 SQLite 或 MySQL 中。降低玩家累计充值金额、重载配置或切换 `grant_mode` 都不会清除领取记录。已上线档位不要随意改名或复用，否则插件会把新 ID 视为新的奖励。
+:::
+
+在 `auto` 模式下，插件会在支付成功、管理员使用 `/cp totalpay` 调高金额以及玩家进服时检查未发放档位。在 `claim` 模式下，这些时机会提醒在线玩家有可领取奖励，玩家可使用 `/cp claim` 领取。

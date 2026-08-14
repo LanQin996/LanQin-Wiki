@@ -13,6 +13,7 @@
 | `coopay.list` | 查询订单列表 | `true` |
 | `coopay.cancel` | 取消当前订单 | `true` |
 | `coopay.help` | 查看帮助 | `true` |
+| `coopay.claim` | 领取已达到的累充档位奖励 | `true` |
 
 ::: warning 当前版本限制
 `coopay.help` 已在 `plugin.yml` 中声明，但主命令直接显示帮助时没有执行该权限检查，因此当前版本无法通过此节点隐藏帮助内容。
@@ -34,8 +35,9 @@ kits:
 
 | 权限节点 | 描述 | 当前默认行为 |
 | --- | --- | --- |
+| `coopay.admin.totalpay` | 增加、减少或设置玩家累计充值金额 | OP 可用，普通玩家不可用 |
 | `CooPay.admin` | 按累计充值为在线玩家补发奖励，并清空累计金额 | OP 可用，普通玩家不可用 |
 | `CooPay.admin.reload` | 重载配置与数据库连接 | OP 可用，普通玩家不可用 |
 | `CooPay.admin.performance` | 查看或重置性能统计 | OP 可用，普通玩家不可用 |
 
-管理权限没有在 `plugin.yml` 中显式声明，Bukkit/Paper 会按 OP 权限回退处理。生产服仍建议通过权限插件显式授予，避免把补发和重载能力下放给普通玩家。
+`coopay.admin.totalpay` 已在 `plugin.yml` 中声明为 `default: op`。其余三个管理权限没有显式声明，Bukkit/Paper 会按 OP 权限回退处理。生产服仍建议通过权限插件显式授予，避免把调账、补发和重载能力下放给普通玩家。

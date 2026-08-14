@@ -20,8 +20,10 @@
 | `/cp cancel` | 取消当前订单 | 玩家 | `coopay.cancel` |
 | `/cp info <订单号>` | 查询订单状态 | 玩家或控制台 | `coopay.info` |
 | `/cp infolist [页码]` | 查看当前玩家创建的订单号 | 玩家；控制台可执行但没有订单数据 | `coopay.list` |
+| `/cp claim [奖励ID\|all]` | 领取已达到的累充档位奖励 | 玩家 | `coopay.claim` |
 | `/cp reload` | 重载配置和数据库连接 | 玩家或控制台 | `CooPay.admin.reload` |
 | `/cp recovery <玩家名>` | 按累计充值补发奖励 | 玩家或控制台 | `CooPay.admin` |
+| `/cp totalpay <add\|remove\|set> <玩家名> <金额>` | 调整玩家累计充值金额 | 玩家或控制台 | `coopay.admin.totalpay` |
 | `/cp performance [reset]` | 查看或重置性能统计 | 玩家或控制台 | `CooPay.admin.performance` |
 
 ## 支付命令
@@ -58,6 +60,19 @@
 
 `info` 查询指定订单的支付状态；`infolist` 每页显示当前玩家自己的 10 个订单号，页码从 `1` 开始。控制台当前不会读取全服订单列表。
 
+## 累充奖励命令
+
+```text
+/cp claim
+/cp claim <奖励ID>
+/cp claim all
+```
+
+- 仅在 `rewards.yml` 的 `total_pay_rewards.grant_mode` 设为 `claim` 时需要手动领取。
+- 不带参数或使用 `all` 会领取当前所有已达成且未领取的档位；指定奖励 ID 时只领取该档位。
+- 奖励 ID 匹配忽略大小写，命令会自动补全已启用的档位 ID。
+- 每个档位对每名玩家只能领取一次，领取记录保存在数据库中。
+
 ## 管理命令
 
 ### 重载配置
@@ -75,6 +90,23 @@
 ```
 
 该命令会先清空玩家的累计充值金额，再按清空前的金额触发默认礼包奖励。奖励命令执行失败时累计金额不会自动恢复，执行前应确认 `rewards.yml` 配置正确。
+
+::: warning 与累充档位奖励不同
+`recovery` 使用的是 `kits` 下的默认礼包，只能对在线玩家执行。它不会重置 `total_pay_rewards` 的档位领取记录。
+:::
+
+### 调整累计充值金额
+
+```text
+/cp totalpay add <玩家名> <金额>
+/cp totalpay remove <玩家名> <金额>
+/cp totalpay set <玩家名> <金额>
+```
+
+- `add` 和 `remove` 的金额必须大于 `0`；`set` 可以设为 `0`，但不能设为负数。
+- 目标可以是在线玩家，也可以是曾经进入过服务器的离线玩家。
+- `add` 或向上调整的 `set` 会立即检查累充档位奖励；`remove` 或向下调整不会撤销已经领取的档位。
+- 操作会持久化到当前使用的 SQLite 或 MySQL 数据库。
 
 ### 性能统计
 

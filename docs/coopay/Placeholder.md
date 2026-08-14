@@ -5,6 +5,7 @@
 - 安装 `PlaceholderAPI` 插件。
 - 所有变量均以 `%CooPay_` 开头。
 - 表格中的 `<礼包ID>` 需要替换为 `rewards.yml` 中的实际礼包 ID。
+- 表格中的 `<奖励ID>` 需要替换为 `total_pay_rewards` 下的实际档位 ID。
 
 ## 充值与排行榜变量
 
@@ -31,6 +32,20 @@
 
 旧变量 `%CooPay_refresh_time_<礼包ID>%` 继续兼容，返回值与 `%CooPay_kit_cooldown_text_<礼包ID>%` 相同。新配置建议使用语义更明确的 `kit_cooldown_text` 变量。
 
+## 累充奖励变量
+
+| 变量 | 返回内容 |
+| --- | --- |
+| `%CooPay_totalpay_grant_mode%` | 当前发放模式：`auto` 或 `claim` |
+| `%CooPay_totalpay_unclaimed_count%` | 当前玩家可领取的档位数量；`auto` 模式下恒为 `0` |
+| `%CooPay_totalpay_next_id%` | 当前玩家下一个未达到的档位 ID；全部达到时为空 |
+| `%CooPay_totalpay_next_amount%` | 当前玩家下一个未达到的档位金额；全部达到时为空 |
+| `%CooPay_totalpay_reward_amount_<奖励ID>%` | 指定档位要求的累计充值金额 |
+| `%CooPay_totalpay_reward_claimed_<奖励ID>%` | 当前玩家是否已领取该档位，返回 `true` 或 `false` |
+| `%CooPay_totalpay_reward_unlocked_<奖励ID>%` | 当前玩家是否已达到该档位，返回 `true` 或 `false` |
+| `%CooPay_totalpay_reward_can_claim_<奖励ID>%` | 当前玩家是否可手动领取该档位，返回 `true` 或 `false`；仅 `claim` 模式可能为 `true` |
+| `%CooPay_totalpay_reward_status_<奖励ID>%` | 档位状态：`locked`、`claimable` 或 `claimed` |
+
 ## 返回规则
 
 ::: warning 限购不会随冷却重置
@@ -43,3 +58,7 @@
 - `kit_has_permission` 对离线目标玩家或无效礼包返回 `false`。
 - 购买数据首次从数据库异步载入时，相关变量可能短暂返回空字符串；后续解析会返回实际值。
 - 无效礼包除权限变量外返回空字符串。
+- 累充奖励 ID 支持字母、数字、下划线和横线，变量匹配时忽略大小写。
+- `totalpay_grant_mode` 和档位金额不需要玩家上下文；其余累充奖励变量需要玩家上下文。
+- 累充金额或领取记录首次异步载入时，玩家相关的累充奖励变量可能短暂返回空字符串。
+- 无效奖励 ID 的档位金额和状态返回空字符串，三个布尔变量返回 `false`。
