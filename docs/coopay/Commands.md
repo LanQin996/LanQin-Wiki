@@ -23,7 +23,7 @@
 | `/cp claim [奖励ID\|all]` | 领取已达到的累充档位奖励 | 玩家 | `coopay.claim` |
 | `/cp reload` | 重载配置和数据库连接 | 玩家或控制台 | `CooPay.admin.reload` |
 | `/cp recovery <玩家名>` | 按累计充值补发奖励 | 玩家或控制台 | `CooPay.admin` |
-| `/cp totalpay <add\|remove\|set> <玩家名> <金额>` | 调整玩家累计充值金额 | 玩家或控制台 | `coopay.admin.totalpay` |
+| `/cp totalpay <add\|remove\|set> <玩家名> <金额>` | 调整玩家累计充值金额（别名 `/cp total`） | 玩家或控制台 | `coopay.admin.totalpay` |
 | `/cp performance [reset]` | 查看或重置性能统计 | 玩家或控制台 | `CooPay.admin.performance` |
 
 ## 支付命令
@@ -58,7 +58,7 @@
 /cp infolist [页码]
 ```
 
-`info` 查询指定订单的支付状态；`infolist` 每页显示当前玩家自己的 10 个订单号，页码从 `1` 开始。控制台当前不会读取全服订单列表。
+`info` 查询指定订单的支付状态；`infolist` 每页显示当前玩家自己的 10 个订单号，页码从 `1` 开始。控制台当前不会读取全服订单列表。未支付订单超过 `config.yml` 中的 `trade_timeout_minutes` 后会自动取消，清理虚拟二维码地图并向玩家发送超时提醒。
 
 ## 累充奖励命令
 
@@ -101,8 +101,10 @@
 /cp totalpay add <玩家名> <金额>
 /cp totalpay remove <玩家名> <金额>
 /cp totalpay set <玩家名> <金额>
+/cp total <add|remove|set> <玩家名> <金额>
 ```
 
+- `/cp total` 是 `/cp totalpay` 的别名，两者参数与权限完全一致。
 - `add` 和 `remove` 的金额必须大于 `0`；`set` 可以设为 `0`，但不能设为负数。
 - 目标可以是在线玩家，也可以是曾经进入过服务器的离线玩家。
 - `add` 或向上调整的 `set` 会立即检查累充档位奖励；`remove` 或向下调整不会撤销已经领取的档位。

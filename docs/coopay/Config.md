@@ -11,7 +11,8 @@ debug: false
 can_move: false
 # 平台显示的货币名称
 currency_name: "点券"
-# 秘钥
+# 前往 coopay.top 获取密钥
+# 服务器秘钥
 key: "1145141919810"
 # 在玩家创建订单的时候
 # 玩家允许执行的指令(头匹配)
@@ -71,8 +72,10 @@ trade:
   create_token_failed: "&c创建订单Token失败！ 原因:{cause}"
   pay_type: "&a支持的支付方式有: 微信 | 支付宝 | &e对应的支付方式输入应为 &bwx|zfb"
   illegal_type: "&c不存在的支付方式"
+  no_permission: "&c您没有权限 {permission} 使用此支付方式！"
   complete: "&a订单完成！ 支付了 &e{money} &a元"
   cancel: "&a订单已经取消！"
+  timeout: "&c订单 {trade} 已超时，已自动取消，请重新创建订单！"
   cancel_null: "&c您没有创建任何订单或者创建的订单已经取消!"
   illegal_trade_command: "&c不允许在拥有订单时执行该命令 &e输入/cp cancel 或按 &cQ &e取消订单!"
   success: "&a创建订单成功！"
@@ -93,6 +96,13 @@ totalpay:
   insufficient: "&c玩家{player}当前累充金额为{current}，无法减少到负数"
   failed: "&c读取玩家累充数据失败，请查看后台日志"
   success: "&a已为玩家{player}{operation}累充金额{amount}，修改前：{old}，修改后：{new}"
+reload:
+  starting: "&e正在重载配置..."
+  success: "&a重载成功!"
+  failed: "&c重载失败: {cause}"
+performance:
+  reset: "&a性能统计数据已重置！"
+  usage: "&7使用 &e/cp performance reset &7重置统计数据"
 totalpay_reward:
   unknown_usage: "&c指令格式错误 正确使用方式 /cp claim [奖励ID|all]"
   busy: "&c正在处理领取请求，请稍候"
@@ -150,6 +160,13 @@ buy:
     unknown_usage: "&c指令格式错误 正确使用方式/cp buy 礼包ID 支付方式"
     create_success: "&a成功发起礼包购买请求!"
     unknown_kits: "&c不存在该礼包"
+    config_error: "&c礼包购买系统发生错误，请联系管理员检查礼包配置。"
+    no_permission: "&c你没有权限购买该礼包: {kit_id}"
+    player_limit_reached: "&c你已达到该礼包的个人最大购买次数（{limit} 次）"
+    global_limit_reached: "&c该礼包的全服购买次数已达上限（{limit} 次）"
+    data_unavailable: "&c礼包数据暂时不可用，请稍后重试"
+    cooldown: "&c该礼包还在冷却中，剩余时间: {time}"
+    invalid_price: "&c创建订单失败，原因: 礼包金额必须大于0（当前: {money}）"
 info:
   command:
     unknown_usage: "&a指令格式错误 正确使用方式/cp info 订单号"
@@ -178,6 +195,7 @@ help:
   - "&e/cp performance &a查看插件性能统计信息"
   - "&e/cp recovery player &a一键恢复这个玩家所有充值 方便切换周目时一键补偿 此操作会清空玩家总充值数据"
   - "&e/cp totalpay <add|remove|set> player amount &a手动修改玩家累充金额"
+  - "&e/cp total &a等同于 /cp totalpay"
   - "&e/cp claim [奖励ID|all] &a领取已达成的累充奖励（claim 模式下使用）"
   - "&b"
   - "&e 当前服务器支持的支付方式有 微信支付 支付宝支付"
@@ -185,6 +203,10 @@ help:
   - "&e 创建订单时 支付方式需要填上对应的内容 例如微信支付 则在支付方式中输入wx"
   - "&b-------------------------"
 ```
+:::
+
+::: tip 消息颜色格式
+`message.yml` 中的所有文本支持 `&` 颜色码、十六进制颜色（`#RRGGBB`、`&#RRGGBB`、`<#RRGGBB>`，支持 `</#RRGGBB>` 重置颜色）以及渐变色（`<gradient:#FF5555:#55FFFF>渐变文本</gradient>`，支持多段色值）。
 :::
 
 ::: warning 分页消息的当前限制

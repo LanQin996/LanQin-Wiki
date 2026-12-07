@@ -15,11 +15,9 @@
 3. 在平台中申请并创建服务器  
    ![image](https://cdn.jsdu.cn/opdav/20251218/c82d91565785b20ebd7edfd85b593a9c.png)
 
-::: warning 警告
-**必须**: 安装 `ProtocolLib` 插件
-:::
-::: tip 提示
-**推荐**: 安装 `PlaceholderAPI` 插件
+::: tip 依赖说明
+- **前置依赖**: 无（`2.2.0` 起已移除 `ProtocolLib` 依赖，内置虚拟地图发包；`2.2.0` 之前版本仍需安装 `ProtocolLib`）
+- **推荐插件**: 安装 `PlaceholderAPI` 插件
 :::
 
 ### 第二步：安装CooPay插件
